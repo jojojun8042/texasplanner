@@ -51,7 +51,7 @@ function closeSeg(t, now) {
   t.segStart = now;
 }
 
-// 한도(하루 16시간, 연속 8시간)에 걸리면 시작하지 않고 blocked에 지금 상태를 담아 돌려준다
+// 한도(하루 12시간, 연속 6시간)에 걸리면 시작하지 않고 blocked에 지금 상태를 담아 돌려준다
 export function startTimer(d, blockId, now = Date.now()) {
   let finished = null;
   if (d.timer && d.timer.blockId === blockId) {

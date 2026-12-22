@@ -74,3 +74,30 @@ test('재는 동안 종류가 바뀌어도 이어서 재고 끝낼 수 있다', 
   assert.equal(timerTarget(d, 'et').title, '독서실');
   assert.equal(stopTimer(d, T0 + 5 * M).studyMs, 5 * M);
 });
+
+test('연속 6시간이 되면 타이머를 끝내고 딱 6시간만 기록한다', () => {
+  const d = mk();
+  d.fixedBlocks = []; d.blocks = [{ id: 'b', taskId: 't', date: '2026-12-16', start: 0, end: 47 }];
+  startTimer(d, 'b', T0 - 6 * 60 * M);
+  enforceLimits(d, T0 + 30 * M);
+  assert.equal(d.timer, null);
+  assert.equal(d.timeLogs.reduce((s, l) => s + l.studyMs, 0), 6 * 60 * M);
+});
+
+test('하루 12시간을 채우면 그날은 더 시작하지 못한다', () => {
+  const d = mk();
+  d.fixedBlocks = []; d.blocks = [{ id: 'b', taskId: 't', date: '2026-12-16', start: 0, end: 47 }];
+  const day = new Date('2026-12-16T05:00:00+09:00').getTime();
+  // 5시간 30분씩 공부하고 20분 쉬기를 반복한다 (연속 한도에는 안 걸린다)
+  let t = day;
+  for (let i = 0; i < 3; i++) {
+    startTimer(d, 'b', t);
+    enforceLimits(d, t + 330 * M);
+    if (d.timer) stopTimer(d, t + 330 * M);
+    t += 350 * M;
+  }
+  assert.equal(d.timeLogs.reduce((s, l) => s + l.studyMs, 0), 12 * 60 * M);
+  const r = startTimer(d, 'b', t);
+  assert.equal(r.blocked.reason, 'day');
+  assert.equal(d.timer, null);
+});

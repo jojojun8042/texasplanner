@@ -321,7 +321,7 @@ export function useBreakAlert(data, toast) {
   }, [now, t, alerted]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-// 공부 중에 한도(하루 16시간, 연속 8시간)까지 30분 남으면 한 번 알려 준다 (앱이 열려 있을 때)
+// 공부 중에 한도(하루 12시간, 연속 6시간)까지 30분 남으면 한 번 알려 준다 (앱이 열려 있을 때)
 export function useLimitAlert(data, toast) {
   const t = data && data.timer;
   const now = useTick(!!t && t.state === 'study', 5000);

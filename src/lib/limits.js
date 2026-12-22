@@ -1,13 +1,13 @@
 // 공부 시간 제한
-// - 하루(플래너 날짜, 오전 5시 시작)에 16시간까지만 잰다.
-// - 쉬는 시간 10분 미만으로 이어진 공부는 "연속"으로 보고, 연속 8시간까지만 잰다.
+// - 하루(플래너 날짜, 오전 5시 시작)에 12시간까지만 잰다.
+// - 쉬는 시간 10분 미만으로 이어진 공부는 "연속"으로 보고, 연속 6시간까지만 잰다.
 //   (짧게 쉰 시간은 연속을 끊지 않지만 공부 시간에 더하지도 않는다)
-// - 정확히 16시간, 8시간이 되는 순간까지는 기록하고 그 순간 타이머를 끝낸다.
+// - 정확히 12시간, 6시간이 되는 순간까지는 기록하고 그 순간 타이머를 끝낸다.
 // 이 파일은 계산만 한다. 데이터를 바꾸는 일은 timer.js의 enforceLimits가 한다.
 import { localTimeZone, wallNow, slotWall, addDays, plannerDateOfWall } from './data.js';
 
-export const DAY_LIMIT_MS = 16 * 3600000;
-export const STREAK_LIMIT_MS = 8 * 3600000;
+export const DAY_LIMIT_MS = 12 * 3600000;
+export const STREAK_LIMIT_MS = 6 * 3600000;
 export const STREAK_RESET_MS = 10 * 60000;
 export const WARN_LEFT_MS = 30 * 60000;
 
@@ -132,18 +132,18 @@ function hhmm(ms) {
 // 시작을 막을 때 보여 줄 문구
 export function blockedMessage(status) {
   if (!status || !status.reason) return '';
-  if (status.reason === 'day') return '오늘은 16시간을 다 공부했어요. 오전 5시부터 다시 잴 수 있어요.';
-  return `8시간 연속으로 공부했어요. 10분 이상 쉰 뒤 ${hhmm(status.streakResetAt)}부터 다시 시작할 수 있어요.`;
+  if (status.reason === 'day') return '오늘은 12시간을 다 공부했어요. 오전 5시부터 다시 잴 수 있어요.';
+  return `6시간 연속으로 공부했어요. 10분 이상 쉰 뒤 ${hhmm(status.streakResetAt)}부터 다시 시작할 수 있어요.`;
 }
 
 // 한도에 닿아 타이머를 끝냈을 때 보여 줄 문구
 export function stoppedMessage(reason) {
-  if (reason === 'day') return '오늘 공부 시간이 16시간에 닿아서 타이머를 끝내고 기록했어요. 오전 5시부터 다시 잴 수 있어요.';
-  return '8시간 연속으로 공부해서 타이머를 끝내고 기록했어요. 10분 이상 쉰 뒤에 다시 시작할 수 있어요.';
+  if (reason === 'day') return '오늘 공부 시간이 12시간에 닿아서 타이머를 끝내고 기록했어요. 오전 5시부터 다시 잴 수 있어요.';
+  return '6시간 연속으로 공부해서 타이머를 끝내고 기록했어요. 10분 이상 쉰 뒤에 다시 시작할 수 있어요.';
 }
 
 // 30분 남았을 때 한 번 보여 줄 문구
 export function warnMessage(near) {
   if (near === 'day') return '오늘 공부할 수 있는 시간이 30분 남았어요.';
-  return '연속 공부 시간이 30분 남았어요. 8시간이 되면 타이머가 끝나요.';
+  return '연속 공부 시간이 30분 남았어요. 6시간이 되면 타이머가 끝나요.';
 }

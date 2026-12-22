@@ -271,7 +271,7 @@ function Planner({ userId, email }) {
     setBackBlocker(tour ? () => toast('튜토리얼 중에는 앱에서 나가지 않아요. 나가려면 먼저 튜토리얼을 끝내 주세요.') : null);
   }, [tour, toast]);
 
-  // 공부 시간 한도(하루 16시간, 연속 8시간): 앱을 열 때와 타이머가 도는 동안 확인한다.
+  // 공부 시간 한도(하루 12시간, 연속 6시간): 앱을 열 때와 타이머가 도는 동안 확인한다.
   // 한도에 닿으면 닿은 시각까지만 기록하고 타이머를 끝낸다. 오전 5시를 넘기면 기록을 날짜별로 나눈다.
   const timerOn = !!(data && data.timer);
   useEffect(() => {
