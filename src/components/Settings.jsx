@@ -100,7 +100,7 @@ export default function Settings({ data, update, userId, email, onClose, toast, 
       try {
         const parsed = normalizeData(JSON.parse(reader.result));
         update((d) => {
-          parsed.settings.economyAgreedAt = d.settings.economyAgreedAt; // 동의는 파일에서 가져오지 않는다
+          parsed.settings.economySendFrom = d.settings.economySendFrom; // 동의는 파일에서 가져오지 않는다
           Object.assign(d, parsed);
         });
         toast('데이터를 가져왔어요.');
@@ -197,17 +197,20 @@ export default function Settings({ data, update, userId, email, onClose, toast, 
         <section className="set-sec">
           <h3>텍사스 이코노미</h3>
           <p className="muted small">
-            타이머를 시작하고 멈춘 시각을 보내면 텍사스 이코노미가 공부한 시간인지 확인해서 게임 돈으로 바꿔 줘요. 12월 29일부터 보내요. 과목이나 할 일 이름은 보내지 않아요. 보내지 않으면 12월 30일 새벽 5시부터 공부한 시간은 텍사스 이코노미의 돈이 되지 않아요. <a href="/privacy" target="_blank" rel="noreferrer">개인정보처리방침 보기</a>
+            타이머를 시작하고 멈춘 시각을 보내면 텍사스 이코노미가 공부한 시간인지 확인해서 게임 돈으로 바꿔 줘요. 동의를 켜면 지금부터 보내요. 과목이나 할 일 이름은 보내지 않아요. 보내지 않으면 12월 30일 새벽 5시부터 공부한 시간은 텍사스 이코노미의 돈이 되지 않아요. <a href="/privacy" target="_blank" rel="noreferrer">개인정보처리방침 보기</a>
           </p>
+          {data.settings.economySendFrom > Date.now() && (
+            <p className="muted small">지금은 12월 29일부터 보내기로 되어 있어요. 지금부터 보내려면 껐다가 다시 켜 주세요.</p>
+          )}
           <Check
-            checked={!!data.settings.economyAgreedAt}
+            checked={!!data.settings.economySendFrom}
             onChange={(v) =>
               update((d) => {
-                d.settings.economyAgreedAt = v ? Date.now() : 0;
+                d.settings.economySendFrom = v ? Date.now() : 0;
               })
             }
           >
-            공부 시각을 텍사스 이코노미에 보내는 데 동의해요
+            지금부터 공부 시각을 텍사스 이코노미에 보내는 데 동의해요
           </Check>
         </section>
       )}

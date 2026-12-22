@@ -92,7 +92,7 @@ export function defaultData() {
     settings: {
       tutorialDone: false,
       seenNews: '', // 마지막으로 본 새 소식 (news.js)
-      economyAgreedAt: 0, // 텍사스 이코노미에 공부 시각을 보내기로 동의한 때. 0이면 보내지 않는다
+      economySendFrom: 0, // 텍사스 이코노미에 공부 시각을 보내기로 동의한 때. 이때부터 보내고, 0이면 보내지 않는다
       lastCarryCheck: '',
       academy: { auto: false, review: true, homework: true, extra: false },
       timer: { breakMin: 10 },
@@ -110,6 +110,8 @@ export function defaultData() {
   };
 }
 
+const ECONOMY_FIRST_START = Date.parse('2026-12-29T00:00:00+09:00');
+
 // 저장된 데이터에 빠진 필드가 있으면 기본값으로 채운다
 export function normalizeData(raw) {
   const base = defaultData();
@@ -119,6 +121,9 @@ export function normalizeData(raw) {
     if (!Array.isArray(d[k])) d[k] = base[k];
   }
   d.settings = { ...base.settings, ...(raw.settings || {}) };
+  // 처음 공지는 "12월 29일부터 보낸다"고 물었다. 거기에 동의한 기록은 29일부터 보내는 것으로 바꾼다
+  if (d.settings.economyAgreedAt && raw.settings.economySendFrom === undefined) d.settings.economySendFrom = ECONOMY_FIRST_START;
+  delete d.settings.economyAgreedAt;
   d.settings.notify = { ...base.settings.notify, ...((raw.settings && raw.settings.notify) || {}) };
   d.settings.academy = { ...base.settings.academy, ...((raw.settings && raw.settings.academy) || {}) };
   if (!d.academyDone || typeof d.academyDone !== 'object' || Array.isArray(d.academyDone)) d.academyDone = {};

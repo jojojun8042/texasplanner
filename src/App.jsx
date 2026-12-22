@@ -295,7 +295,7 @@ function Planner({ userId, email }) {
 
   // 텍사스 랜드와 이코노미 서버에 공부를 시작하고 멈춘 것을 알린다 (로그인했을 때만)
   const studying = !!(data && data.timer && data.timer.state === 'study');
-  const economyAgreed = !!(data && data.settings.economyAgreedAt);
+  const economyFrom = data ? data.settings.economySendFrom : 0;
   const studyReport = useRef(null);
   useEffect(() => {
     if (!userId || !auth) return;
@@ -309,8 +309,8 @@ function Planner({ userId, email }) {
     };
   }, [userId]);
   useEffect(() => {
-    if (studyReport.current) studyReport.current.set(studying, economyAgreed);
-  }, [studying, economyAgreed, userId]);
+    if (studyReport.current) studyReport.current.set(studying, economyFrom);
+  }, [studying, economyFrom, userId]);
 
   // 타이머가 도는 동안 탭 제목에 시간을 보여 준다
   useEffect(() => {
@@ -865,10 +865,10 @@ function Planner({ userId, email }) {
           onClose={closeModal}
           onAnswer={(agreed) => {
             update((d) => {
-              d.settings.economyAgreedAt = agreed ? Date.now() : 0;
+              d.settings.economySendFrom = agreed ? Date.now() : 0;
             });
             closeModal();
-            toast(agreed ? '동의했어요. 12월 29일부터 텍사스 이코노미에도 보내요.' : '텍사스 이코노미에는 보내지 않아요. 설정에서 언제든 바꿀 수 있어요.');
+            toast(agreed ? '동의했어요. 지금부터 텍사스 이코노미에도 보내요.' : '텍사스 이코노미에는 보내지 않아요. 설정에서 언제든 바꿀 수 있어요.');
           }}
         />
       )}
