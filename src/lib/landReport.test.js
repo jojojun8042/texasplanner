@@ -67,9 +67,9 @@ function fakeServers(t, now, fail = []) {
 test('랜드와 이코노미에 공부 시작과 끝을 모두 알린다', async (t) => {
   const sent = fakeServers(t, '2026-12-29T00:00:00+09:00');
   const r = createStudyReport(async () => '토큰', 1000);
-  r.set(true);
+  r.set(true, true);
   await tick();
-  r.set(false);
+  r.set(false, true);
   await tick();
   r.dispose();
   assert.deepEqual(sent, { land: [true, false], economy: [true, false] });
@@ -78,9 +78,9 @@ test('랜드와 이코노미에 공부 시작과 끝을 모두 알린다', async
 test('이코노미가 실패해도 랜드에는 그대로 알린다', async (t) => {
   const sent = fakeServers(t, '2026-12-29T00:00:00+09:00', ['economy']);
   const r = createStudyReport(async () => '토큰', 1000);
-  r.set(true);
+  r.set(true, true);
   await tick();
-  r.set(false);
+  r.set(false, true);
   await tick();
   r.dispose();
   assert.deepEqual(sent.land, [true, false]);
@@ -89,9 +89,9 @@ test('이코노미가 실패해도 랜드에는 그대로 알린다', async (t) 
 test('랜드가 실패해도 이코노미에는 그대로 알린다', async (t) => {
   const sent = fakeServers(t, '2026-12-29T00:00:00+09:00', ['land']);
   const r = createStudyReport(async () => '토큰', 1000);
-  r.set(true);
+  r.set(true, true);
   await tick();
-  r.set(false);
+  r.set(false, true);
   await tick();
   r.dispose();
   assert.deepEqual(sent.economy, [true, false]);
@@ -100,7 +100,7 @@ test('랜드가 실패해도 이코노미에는 그대로 알린다', async (t) 
 test('12월 29일 전에는 랜드에만 알리고, 그날이 되면 이코노미에도 알린다', async (t) => {
   const sent = fakeServers(t, '2026-12-28T23:59:59+09:00');
   const r = createStudyReport(async () => '토큰', 1000);
-  r.set(true);
+  r.set(true, true);
   await tick();
   assert.deepEqual(sent, { land: [true], economy: [] });
   t.mock.timers.setTime(Date.parse('2026-12-29T00:00:00+09:00'));
@@ -108,4 +108,37 @@ test('12월 29일 전에는 랜드에만 알리고, 그날이 되면 이코노�
   await tick();
   r.dispose();
   assert.deepEqual(sent, { land: [true], economy: [true] });
+});
+
+test('이코노미에 보내기로 동의하지 않았으면 랜드에만 알린다', async (t) => {
+  const sent = fakeServers(t, '2026-12-29T00:00:00+09:00');
+  const r = createStudyReport(async () => '토큰', 1000);
+  r.set(true, false);
+  await tick();
+  r.set(false, false);
+  await tick();
+  r.dispose();
+  assert.deepEqual(sent, { land: [true, false], economy: [] });
+});
+
+test('공부하는 중에 동의하면 그때부터 이코노미에도 알린다', async (t) => {
+  const sent = fakeServers(t, '2026-12-29T00:00:00+09:00');
+  const r = createStudyReport(async () => '토큰', 1000);
+  r.set(true, false);
+  await tick();
+  r.set(true, true);
+  await tick();
+  r.dispose();
+  assert.deepEqual(sent, { land: [true], economy: [true] });
+});
+
+test('동의를 끄면 이코노미에 끝을 한 번 알리고 더 알리지 않는다', async (t) => {
+  const sent = fakeServers(t, '2026-12-29T00:00:00+09:00');
+  const r = createStudyReport(async () => '토큰', 1000);
+  for (const [on, agreed] of [[true, true], [true, false], [false, false], [true, false]]) {
+    r.set(on, agreed);
+    await tick();
+  }
+  r.dispose();
+  assert.deepEqual(sent, { land: [true, false, true], economy: [true, false] });
 });

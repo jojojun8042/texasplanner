@@ -17,3 +17,9 @@ test('처음 온 사람은 튜토리얼을 먼저 본다', () => {
   assert.equal(shouldShowNews(normalizeData(null)), false);
   assert.equal(shouldShowNews(null), false);
 });
+
+test('이코노미에 보내기는 동의하기 전까지 꺼져 있다', () => {
+  assert.equal(normalizeData(null).settings.economyAgreedAt, 0);
+  assert.equal(normalizeData({ settings: { tutorialDone: true } }).settings.economyAgreedAt, 0);
+  assert.equal(normalizeData({ settings: { economyAgreedAt: 5 } }).settings.economyAgreedAt, 5);
+});

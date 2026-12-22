@@ -3,9 +3,10 @@
 // 알림이 실패해도 플래너는 그대로 쓸 수 있고, 연결되면 다시 알린다.
 
 // from: 이 시각부터 알린다. 이코노미는 개인정보처리방침에 미리 알린 날부터다
+// consent: 사용자가 동의했을 때만 알린다
 const SERVERS = [
   { url: 'https://texasland.pages.dev/api/study', from: 0 },
-  { url: 'https://texaseconomy.pages.dev/api/study', from: Date.parse('2026-12-29T00:00:00+09:00') },
+  { url: 'https://texaseconomy.pages.dev/api/study', from: Date.parse('2026-12-29T00:00:00+09:00'), consent: true },
 ];
 
 // send(on): 알리고 성공하면 true. 마지막 상태(on)가 서버에 닿을 때까지 retryMs마다 다시 보낸다.
@@ -59,7 +60,8 @@ async function sendStudyState(server, getToken, on) {
 export function createStudyReport(getToken, retryMs) {
   const reporters = SERVERS.map((server) => createReporter((on) => sendStudyState(server, getToken, on), retryMs));
   return {
-    set: (on) => reporters.forEach((r) => r.set(on)),
+    // agreed: 이코노미에 보내기로 동의했는지. 공부하다가 동의를 끄면 끝을 한 번 알리고 그만 보낸다
+    set: (on, agreed) => reporters.forEach((r, i) => r.set(on && (agreed || !SERVERS[i].consent))),
     retry: () => reporters.forEach((r) => r.retry()),
     dispose: () => reporters.forEach((r) => r.dispose()),
   };

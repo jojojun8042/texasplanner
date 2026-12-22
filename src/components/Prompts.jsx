@@ -175,9 +175,18 @@ export function CarryOverPrompt({ data, update, items, today, nowSlot, onClose, 
 }
 
 // 새 소식 (한 번만 보인다)
-export function NewsModal({ onClose }) {
+// 동의를 묻는 소식이면 고르는 버튼 두 개를 보여 준다. 고르지 않고 닫으면 동의하지 않은 것이다
+export function NewsModal({ onClose, onAnswer }) {
+  const footer = NEWS.askEconomy ? (
+    <>
+      <button className="btn" onClick={() => onAnswer(false)}>보내지 않기</button>
+      <button className="btn primary" onClick={() => onAnswer(true)}>동의하고 보내기</button>
+    </>
+  ) : (
+    <button className="btn primary" onClick={onClose}>알겠어요</button>
+  );
   return (
-    <Modal title={NEWS.title} onClose={onClose} footer={<button className="btn primary" onClick={onClose}>알겠어요</button>}>
+    <Modal title={NEWS.title} onClose={onClose} footer={footer}>
       <div className="news-pic chips" aria-hidden="true">
         {FIXED_TYPES.map((t) => (
           <span key={t.value} className={'chip' + (t.value === 'study' ? ' on' : '')}>{t.label}</span>

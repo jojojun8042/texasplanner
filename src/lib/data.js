@@ -92,6 +92,7 @@ export function defaultData() {
     settings: {
       tutorialDone: false,
       seenNews: '', // 마지막으로 본 새 소식 (news.js)
+      economyAgreedAt: 0, // 텍사스 이코노미에 공부 시각을 보내기로 동의한 때. 0이면 보내지 않는다
       lastCarryCheck: '',
       academy: { auto: false, review: true, homework: true, extra: false },
       timer: { breakMin: 10 },

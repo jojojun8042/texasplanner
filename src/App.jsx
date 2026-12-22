@@ -295,6 +295,7 @@ function Planner({ userId, email }) {
 
   // 텍사스 랜드와 이코노미 서버에 공부를 시작하고 멈춘 것을 알린다 (로그인했을 때만)
   const studying = !!(data && data.timer && data.timer.state === 'study');
+  const economyAgreed = !!(data && data.settings.economyAgreedAt);
   const studyReport = useRef(null);
   useEffect(() => {
     if (!userId || !auth) return;
@@ -308,8 +309,8 @@ function Planner({ userId, email }) {
     };
   }, [userId]);
   useEffect(() => {
-    if (studyReport.current) studyReport.current.set(studying);
-  }, [studying, userId]);
+    if (studyReport.current) studyReport.current.set(studying, economyAgreed);
+  }, [studying, economyAgreed, userId]);
 
   // 타이머가 도는 동안 탭 제목에 시간을 보여 준다
   useEffect(() => {
@@ -859,7 +860,18 @@ function Planner({ userId, email }) {
           timer={timer}
         />
       )}
-      {modal && modal.type === 'news' && <NewsModal onClose={closeModal} />}
+      {modal && modal.type === 'news' && (
+        <NewsModal
+          onClose={closeModal}
+          onAnswer={(agreed) => {
+            update((d) => {
+              d.settings.economyAgreedAt = agreed ? Date.now() : 0;
+            });
+            closeModal();
+            toast(agreed ? '동의했어요. 12월 29일부터 텍사스 이코노미에도 보내요.' : '텍사스 이코노미에는 보내지 않아요. 설정에서 언제든 바꿀 수 있어요.');
+          }}
+        />
+      )}
       {modal && modal.type === 'timerEnd' && (
         <TimerEndSheet
           data={data}
@@ -944,7 +956,7 @@ function Planner({ userId, email }) {
             if (!data.settings.tutorialDone) {
               update((d) => {
                 d.settings.tutorialDone = true;
-                d.settings.seenNews = NEWS.id; // 처음 온 사람에게는 지난 소식을 보여 주지 않는다
+                if (!NEWS.askEconomy) d.settings.seenNews = NEWS.id; // 처음 온 사람에게는 지난 소식을 보여 주지 않는다. 동의를 묻는 소식은 보여 준다
               });
             }
           }}
