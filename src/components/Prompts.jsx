@@ -4,7 +4,6 @@ import Modal from './Modal.jsx';
 import { Check } from './Fields.jsx';
 import { STATUS, FIXED_TYPES, formatDate, subjectColor, uid } from '../lib/data.js';
 import { ACADEMY_ITEMS, addAcademyTasks, markAcademyDone, academyToastText } from '../lib/academy.js';
-import { NEWS } from '../lib/news.js';
 import { findEarliestFree, durationLabel } from '../lib/blocks.js';
 
 // 학원 수업이 끝났을 때: 복습 / 숙제 / 추가 공부 중 고른 할 일을 만든다 (블록은 만들지 않는다)
@@ -176,23 +175,31 @@ export function CarryOverPrompt({ data, update, items, today, nowSlot, onClose, 
 
 // 새 소식 (한 번만 보인다)
 // 동의를 묻는 소식이면 고르는 버튼 두 개를 보여 준다. 고르지 않고 닫으면 동의하지 않은 것이다
-export function NewsModal({ onClose, onAnswer }) {
-  const footer = NEWS.askEconomy ? (
+// 다른 사이트를 알리는 소식(link)이면 그 사이트로 가는 버튼을 보여 준다
+export function NewsModal({ news, onClose, onAnswer }) {
+  const footer = news.askEconomy ? (
     <>
       <button className="btn" onClick={() => onAnswer(false)}>보내지 않기</button>
       <button className="btn primary" onClick={() => onAnswer(true)}>동의하고 보내기</button>
+    </>
+  ) : news.link ? (
+    <>
+      <button className="btn" onClick={onClose}>닫기</button>
+      <a className="btn primary" href={news.link} target="_blank" rel="noreferrer" onClick={onClose}>이코노미로 가기</a>
     </>
   ) : (
     <button className="btn primary" onClick={onClose}>알겠어요</button>
   );
   return (
-    <Modal title={NEWS.title} onClose={onClose} footer={footer}>
-      <div className="news-pic chips" aria-hidden="true">
-        {FIXED_TYPES.map((t) => (
-          <span key={t.value} className={'chip' + (t.value === 'study' ? ' on' : '')}>{t.label}</span>
-        ))}
-      </div>
-      <ul className="news-list">{NEWS.points.map((p) => <li key={p}>{p}</li>)}</ul>
+    <Modal title={news.title} onClose={onClose} footer={footer}>
+      {!news.link && (
+        <div className="news-pic chips" aria-hidden="true">
+          {FIXED_TYPES.map((t) => (
+            <span key={t.value} className={'chip' + (t.value === 'study' ? ' on' : '')}>{t.label}</span>
+          ))}
+        </div>
+      )}
+      <ul className="news-list">{news.points.map((p) => <li key={p}>{p}</li>)}</ul>
     </Modal>
   );
 }

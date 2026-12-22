@@ -39,7 +39,7 @@ import { taskDrag, swallowNextClick } from './lib/dnd.js';
 import { deadlineError, pushLaterBlocks, fixedOccupancy, durationLabel } from './lib/blocks.js';
 import { addAcademyTasks, academyToastText } from './lib/academy.js';
 import { AcademyPrompt, CarryOverPrompt, carryOverCandidates, NewsModal } from './components/Prompts.jsx';
-import { NEWS, shouldShowNews } from './lib/news.js';
+import { NEWS, nextNews } from './lib/news.js';
 import NowCard from './components/NowCard.jsx';
 import { startBackGuard, setExitHint, setBackBlocker } from './lib/back.js';
 import { FocusScreen, MiniBar, TimerEndSheet, useBreakAlert, useLimitAlert } from './components/Timer.jsx';
@@ -226,15 +226,16 @@ function Planner({ userId, email }) {
   }, [update, toast]);
 
   // 새 소식: 들어왔을 때 한 번만 보여 준다 (다른 창이나 튜토리얼, 큰 타이머 화면이 닫힌 뒤에)
-  const newsWaiting = shouldShowNews(data) && !tour && !modal && !(data.timer && timerView === 'full');
+  const newsWaiting = !!nextNews(data) && !tour && !modal && !(data.timer && timerView === 'full');
   useEffect(() => {
     if (!newsWaiting) return;
     const t = setInterval(() => {
-      if (modalRef.current || tourRef.current || !isFresh() || !shouldShowNews(dataRef.current)) return;
+      const news = nextNews(dataRef.current);
+      if (modalRef.current || tourRef.current || !isFresh() || !news) return;
       clearInterval(t);
-      setModal({ type: 'news' });
+      setModal({ type: 'news', news });
       update((x) => {
-        x.settings.seenNews = NEWS.id;
+        x.settings[news.seen] = news.id;
       });
     }, 500);
     return () => clearInterval(t);
@@ -862,6 +863,7 @@ function Planner({ userId, email }) {
       )}
       {modal && modal.type === 'news' && (
         <NewsModal
+          news={modal.news}
           onClose={closeModal}
           onAnswer={(agreed) => {
             update((d) => {

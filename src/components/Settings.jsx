@@ -21,6 +21,7 @@ import { auth, db, isCloud } from '../lib/firebase.js';
 import { deleteAccount, deletionMessage } from '../lib/account.js';
 import { useInstall } from '../lib/install.js';
 import LegalLinks from './LegalLinks.jsx';
+import { ECONOMY_URL } from '../lib/news.js';
 
 export default function Settings({ data, update, userId, email, onClose, toast, onTutorial }) {
   const n = data.settings.notify;
@@ -212,6 +213,7 @@ export default function Settings({ data, update, userId, email, onClose, toast, 
           >
             지금부터 공부 시각을 텍사스 이코노미에 보내는 데 동의해요
           </Check>
+          <a className="btn" href={ECONOMY_URL} target="_blank" rel="noreferrer">텍사스 이코노미 열기</a>
         </section>
       )}
 
