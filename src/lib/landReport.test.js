@@ -1,7 +1,7 @@
 // 사용: node --test src/lib/landReport.test.js
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createReporter } from './landReport.js';
+import { createReporter, createStudyReport } from './landReport.js';
 
 const tick = () => new Promise((r) => setTimeout(r, 5));
 
@@ -48,4 +48,64 @@ test('그만두면 더 알리지 않는다', async () => {
   r.dispose();
   await new Promise((res) => setTimeout(res, 30));
   assert.equal(n, 1);
+});
+
+// 가짜 fetch로 어느 서버에 무엇을 보냈는지 적는다. fail에 든 서버는 늘 실패한다
+function fakeServers(t, now, fail = []) {
+  const sent = { land: [], economy: [] };
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse(now) });
+  t.mock.method(globalThis, 'fetch', async (url, { headers, body }) => {
+    const name = { 'https://texasland.pages.dev/api/study': 'land', 'https://texaseconomy.pages.dev/api/study': 'economy' }[url];
+    assert.equal(headers.authorization, 'Bearer 토큰');
+    sent[name].push(JSON.parse(body).on);
+    if (fail.includes(name)) throw new Error('연결 안 됨');
+    return { ok: true };
+  });
+  return sent;
+}
+
+test('랜드와 이코노미에 공부 시작과 끝을 모두 알린다', async (t) => {
+  const sent = fakeServers(t, '2026-12-29T00:00:00+09:00');
+  const r = createStudyReport(async () => '토큰', 1000);
+  r.set(true);
+  await tick();
+  r.set(false);
+  await tick();
+  r.dispose();
+  assert.deepEqual(sent, { land: [true, false], economy: [true, false] });
+});
+
+test('이코노미가 실패해도 랜드에는 그대로 알린다', async (t) => {
+  const sent = fakeServers(t, '2026-12-29T00:00:00+09:00', ['economy']);
+  const r = createStudyReport(async () => '토큰', 1000);
+  r.set(true);
+  await tick();
+  r.set(false);
+  await tick();
+  r.dispose();
+  assert.deepEqual(sent.land, [true, false]);
+});
+
+test('랜드가 실패해도 이코노미에는 그대로 알린다', async (t) => {
+  const sent = fakeServers(t, '2026-12-29T00:00:00+09:00', ['land']);
+  const r = createStudyReport(async () => '토큰', 1000);
+  r.set(true);
+  await tick();
+  r.set(false);
+  await tick();
+  r.dispose();
+  assert.deepEqual(sent.economy, [true, false]);
+});
+
+test('12월 29일 전에는 랜드에만 알리고, 그날이 되면 이코노미에도 알린다', async (t) => {
+  const sent = fakeServers(t, '2026-12-28T23:59:59+09:00');
+  const r = createStudyReport(async () => '토큰', 1000);
+  r.set(true);
+  await tick();
+  assert.deepEqual(sent, { land: [true], economy: [] });
+  t.mock.timers.setTime(Date.parse('2026-12-29T00:00:00+09:00'));
+  r.retry();
+  await tick();
+  r.dispose();
+  assert.deepEqual(sent, { land: [true], economy: [true] });
 });

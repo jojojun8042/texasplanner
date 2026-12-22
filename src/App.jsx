@@ -43,7 +43,7 @@ import { NEWS, shouldShowNews } from './lib/news.js';
 import NowCard from './components/NowCard.jsx';
 import { startBackGuard, setExitHint, setBackBlocker } from './lib/back.js';
 import { FocusScreen, MiniBar, TimerEndSheet, useBreakAlert, useLimitAlert } from './components/Timer.jsx';
-import { createReporter, sendStudyState } from './lib/landReport.js';
+import { createStudyReport } from './lib/landReport.js';
 import { startTimer, pauseTimer, resumeTimer, stopTimer, timerTotals, shortClock, enforceLimits, needsEnforce } from './lib/timer.js';
 import { blockedMessage, stoppedMessage } from './lib/limits.js';
 import StatsModal from './components/StatsModal.jsx';
@@ -293,22 +293,22 @@ function Planner({ userId, email }) {
     return () => clearInterval(t);
   }, [timerOn, update, toast]);
 
-  // 공부 땅따먹기 서버에 공부를 시작하고 멈춘 것을 알린다 (로그인했을 때만)
+  // 텍사스 랜드와 이코노미 서버에 공부를 시작하고 멈춘 것을 알린다 (로그인했을 때만)
   const studying = !!(data && data.timer && data.timer.state === 'study');
-  const landReport = useRef(null);
+  const studyReport = useRef(null);
   useEffect(() => {
     if (!userId || !auth) return;
-    const reporter = createReporter((on) => sendStudyState(() => auth.currentUser.getIdToken(), on), 30000);
-    landReport.current = reporter;
+    const reporter = createStudyReport(() => auth.currentUser.getIdToken(), 30000);
+    studyReport.current = reporter;
     window.addEventListener('online', reporter.retry);
     return () => {
       window.removeEventListener('online', reporter.retry);
       reporter.dispose();
-      landReport.current = null;
+      studyReport.current = null;
     };
   }, [userId]);
   useEffect(() => {
-    if (landReport.current) landReport.current.set(studying);
+    if (studyReport.current) studyReport.current.set(studying);
   }, [studying, userId]);
 
   // 타이머가 도는 동안 탭 제목에 시간을 보여 준다
